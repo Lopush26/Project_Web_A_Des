@@ -77,6 +77,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-row">
                 <div class="form-group">
+                    <label for="jenis_kelamin">Jenis Kelamin (L/P)</label>
+                    <?php $selectedJk = $_POST['jenis_kelamin'] ?? ($member['jenis_kelamin'] ?? ''); ?>
+                    <select name="jenis_kelamin" id="jenis_kelamin" class="form-control">
+                        <option value="">-- Pilih --</option>
+                        <option value="L" <?= $selectedJk === 'L' ? 'selected' : ''; ?>>Laki-laki (L)</option>
+                        <option value="P" <?= $selectedJk === 'P' ? 'selected' : ''; ?>>Perempuan (P)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tanggal_lahir">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="<?= e($_POST['tanggal_lahir'] ?? ($member['tanggal_lahir'] ?? '')); ?>">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
                     <label for="email">Alamat Email *</label>
                     <input type="email" name="email" id="email" class="form-control" value="<?= e($_POST['email'] ?? $member['email']); ?>" required>
                 </div>

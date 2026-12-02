@@ -114,17 +114,19 @@ class Anggota
             // Simpan data anggota
             $stmtAnggota = $this->db->prepare("
                 INSERT INTO {$this->table} 
-                (user_id, nim, nama, email, program_studi, no_telepon, status_aktif, created_at)
+                (user_id, nim, nama, jenis_kelamin, tanggal_lahir, email, program_studi, no_telepon, status_aktif, created_at)
                 VALUES 
-                (:user_id, :nim, :nama, :email, :program_studi, :no_telepon, :status_aktif, NOW())
+                (:user_id, :nim, :nama, :jenis_kelamin, :tanggal_lahir, :email, :program_studi, :no_telepon, :status_aktif, NOW())
             ");
             $stmtAnggota->execute([
                 'user_id'       => $userId,
                 'nim'           => $data['nim'],
                 'nama'          => $data['nama'],
+                'jenis_kelamin' => !empty($data['jenis_kelamin']) ? $data['jenis_kelamin'] : null,
+                'tanggal_lahir' => !empty($data['tanggal_lahir']) ? $data['tanggal_lahir'] : null,
                 'email'         => $data['email'],
                 'program_studi' => $data['program_studi'],
-                'no_telepon'    => $data['no_telepon'] ?? null,
+                'no_telepon'    => !empty($data['no_telepon']) ? $data['no_telepon'] : null,
                 'status_aktif'  => $data['status_aktif'] ?? 'aktif'
             ]);
 
@@ -149,6 +151,8 @@ class Anggota
                 UPDATE {$this->table}
                 SET nim = :nim,
                     nama = :nama,
+                    jenis_kelamin = :jenis_kelamin,
+                    tanggal_lahir = :tanggal_lahir,
                     email = :email,
                     program_studi = :program_studi,
                     no_telepon = :no_telepon,
@@ -160,9 +164,11 @@ class Anggota
                 'id'            => $id,
                 'nim'           => $data['nim'],
                 'nama'          => $data['nama'],
+                'jenis_kelamin' => !empty($data['jenis_kelamin']) ? $data['jenis_kelamin'] : null,
+                'tanggal_lahir' => !empty($data['tanggal_lahir']) ? $data['tanggal_lahir'] : null,
                 'email'         => $data['email'],
                 'program_studi' => $data['program_studi'],
-                'no_telepon'    => $data['no_telepon'] ?? null,
+                'no_telepon'    => !empty($data['no_telepon']) ? $data['no_telepon'] : null,
                 'status_aktif'  => $data['status_aktif'] ?? 'aktif'
             ]);
 

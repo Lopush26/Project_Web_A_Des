@@ -47,6 +47,8 @@ $members = $anggotaModel->getAll($search, $status !== '' ? $status : null);
                         <tr>
                             <th>NIM</th>
                             <th>Nama Lengkap</th>
+                            <th>L/P</th>
+                            <th>Tanggal Lahir</th>
                             <th>Program Studi</th>
                             <th>Kontak</th>
                             <th>Status</th>
@@ -59,6 +61,8 @@ $members = $anggotaModel->getAll($search, $status !== '' ? $status : null);
                             <tr>
                                 <td><strong><?= e($m['nim']); ?></strong></td>
                                 <td><?= e($m['nama']); ?></td>
+                                <td><?= e($m['jenis_kelamin'] ?? '-'); ?></td>
+                                <td><?= e($m['tanggal_lahir'] ?? 'Belum diinput'); ?></td>
                                 <td><?= e($m['program_studi']); ?></td>
                                 <td>
                                     <div><?= e($m['email']); ?></div>

@@ -18,7 +18,7 @@ $pageTitle = $pageTitle ?? 'Dashboard';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle); ?> - <?= e(APP_NAME); ?></title>
-    <link rel="stylesheet" href="<?= APP_URL; ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css">
 </head>
 <body>
 <div class="app-layout">

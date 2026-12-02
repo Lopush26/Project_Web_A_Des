@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../src/Auth.php';
 require_once __DIR__ . '/../../src/Csrf.php';
 require_once __DIR__ . '/../../src/Peminjaman.php';
 
+$auth = new Auth();
 $auth->requireRole(['admin', 'petugas']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {

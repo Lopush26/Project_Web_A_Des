@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - <?= e(APP_NAME); ?></title>
-    <link rel="stylesheet" href="<?= APP_URL; ?>/assets/css/style.css">
+    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css">
 </head>
 <body class="auth-page">
     <div class="auth-card">

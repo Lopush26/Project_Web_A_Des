@@ -6,10 +6,27 @@ declare(strict_types=1);
  * Parameter disesuaikan dengan NIM Mahasiswa
  */
 
-// ASUMSI: Parameter default NIM adalah 220101001 jika belum diubah
-define('APP_NIM', '220101001');
+// Parameter NIM disesuaikan dengan mahasiswa (Khairul Alam - D121241059)
+define('APP_NIM', 'D121241059');
 define('APP_NAME', 'Sistem E-Library Kampus');
-define('APP_URL', 'http://localhost/elibrary');
+
+// Deteksi otomatis URL proyek agar berjalan di Laragon / XAMPP tanpa ubah manual
+$projectRoot = str_replace('\\', '/', realpath(__DIR__ . '/..') ?: '');
+$docRoot = str_replace('\\', '/', rtrim($_SERVER['DOCUMENT_ROOT'] ?? '', '/\\'));
+$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+
+if ($docRoot !== '' && $projectRoot !== '' && str_starts_with(strtolower($projectRoot), strtolower($docRoot))) {
+    $relativePath = substr($projectRoot, strlen($docRoot));
+    $relativePath = implode('/', array_map('rawurlencode', array_filter(explode('/', $relativePath), fn($p) => $p !== '')));
+    $baseUrl = $scheme . '://' . $host . ($relativePath !== '' ? '/' . $relativePath : '');
+} else {
+    $baseUrl = 'http://localhost/elibrary';
+}
+
+define('BASE_URL', $baseUrl);
+define('APP_URL', $baseUrl . '/public');
+define('ASSETS_URL', $baseUrl . '/assets');
 
 // Database Prefix & Namespace
 define('DB_HOST', '127.0.0.1');

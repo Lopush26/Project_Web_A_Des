@@ -45,6 +45,8 @@ $members = $anggotaModel->getAll('', $status !== '' ? $status : null);
                         <th style="width: 40px;">No</th>
                         <th>NIM</th>
                         <th>Nama Mahasiswa</th>
+                        <th>L/P</th>
+                        <th>Tanggal Lahir</th>
                         <th>Program Studi</th>
                         <th>Email</th>
                         <th>No. Telepon</th>
@@ -61,6 +63,8 @@ $members = $anggotaModel->getAll('', $status !== '' ? $status : null);
                             <td><?= $no++; ?></td>
                             <td><strong><?= e($m['nim']); ?></strong></td>
                             <td><?= e($m['nama']); ?></td>
+                            <td><?= e($m['jenis_kelamin'] ?? '-'); ?></td>
+                            <td><?= e($m['tanggal_lahir'] ?? '-'); ?></td>
                             <td><?= e($m['program_studi']); ?></td>
                             <td><?= e($m['email']); ?></td>
                             <td><?= e($m['no_telepon'] ?? '-'); ?></td>

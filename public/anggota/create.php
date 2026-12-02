@@ -59,11 +59,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-row">
                 <div class="form-group">
                     <label for="nim">NIM Mahasiswa *</label>
-                    <input type="text" name="nim" id="nim" class="form-control" placeholder="Contoh: 220101004" value="<?= e($_POST['nim'] ?? ''); ?>" required autofocus>
+                    <input type="text" name="nim" id="nim" class="form-control" placeholder="Contoh: D121241116" value="<?= e($_POST['nim'] ?? ''); ?>" required autofocus>
                 </div>
                 <div class="form-group">
                     <label for="nama">Nama Lengkap *</label>
                     <input type="text" name="nama" id="nama" class="form-control" placeholder="Nama lengkap mahasiswa" value="<?= e($_POST['nama'] ?? ''); ?>" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="jenis_kelamin">Jenis Kelamin (L/P)</label>
+                    <select name="jenis_kelamin" id="jenis_kelamin" class="form-control">
+                        <option value="">-- Pilih --</option>
+                        <option value="L" <?= (($_POST['jenis_kelamin'] ?? '') === 'L') ? 'selected' : ''; ?>>Laki-laki (L)</option>
+                        <option value="P" <?= (($_POST['jenis_kelamin'] ?? '') === 'P') ? 'selected' : ''; ?>>Perempuan (P)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="tanggal_lahir">Tanggal Lahir</label>
+                    <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="<?= e($_POST['tanggal_lahir'] ?? ''); ?>">
                 </div>
             </div>
 
