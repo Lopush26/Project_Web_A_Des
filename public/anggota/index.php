@@ -60,7 +60,7 @@ function buildAnggotaPageUrl(int $page, string $search, string $status): string
     </div>
     <div class="card-body">
         <?php if (empty($members)): ?>
-            <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Tidak ditemukan data anggota.</p>
+            <p class="empty-state">Tidak ditemukan data anggota.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table">
@@ -69,10 +69,9 @@ function buildAnggotaPageUrl(int $page, string $search, string $status): string
                             <th>NIM &amp; Akun</th>
                             <th>Nama &amp; Kontak</th>
                             <th>L/P</th>
-                            <th>Tgl Lahir</th>
                             <th>Program Studi</th>
                             <th>Status</th>
-                            <th>Aksi</th>
+                            <th class="col-actions">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -95,13 +94,6 @@ function buildAnggotaPageUrl(int $page, string $search, string $status): string
                                     </div>
                                 </td>
                                 <td class="td-nowrap"><?= e($m['jenis_kelamin'] ?? '-'); ?></td>
-                                <td class="td-nowrap">
-                                    <?php if (!empty($m['tanggal_lahir'])): ?>
-                                        <?= e($m['tanggal_lahir']); ?>
-                                    <?php else: ?>
-                                        <span style="color: var(--text-subtle);">Belum diinput</span>
-                                    <?php endif; ?>
-                                </td>
                                 <td class="td-nowrap"><?= e($m['program_studi']); ?></td>
                                 <td class="td-nowrap">
                                     <?php if ($m['status_aktif'] === 'aktif'): ?>
@@ -113,7 +105,7 @@ function buildAnggotaPageUrl(int $page, string $search, string $status): string
                                 <td class="td-nowrap">
                                     <div class="table-actions">
                                         <a href="<?= APP_URL; ?>/anggota/edit.php?id=<?= e((string)$m['id']); ?>" class="btn btn-warning btn-sm">Edit</a>
-                                        <form action="<?= APP_URL; ?>/anggota/delete.php" method="POST" style="display:inline;">
+                                        <form action="<?= APP_URL; ?>/anggota/delete.php" method="POST">
                                             <?= Csrf::field(); ?>
                                             <input type="hidden" name="id" value="<?= e((string)$m['id']); ?>">
                                             <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus anggota '<?= e($m['nama']); ?>' beserta akunnya?">Hapus</button>
@@ -129,7 +121,7 @@ function buildAnggotaPageUrl(int $page, string $search, string $status): string
     </div>
     <?php if ($totalPages > 1): ?>
         <div class="card-footer">
-            <span style="font-size: 0.82rem; color: var(--text-muted);">
+            <span class="info-line">
                 Menampilkan <?= $offset + 1; ?>&ndash;<?= min($offset + $perPage, $totalRows); ?> dari <?= $totalRows; ?> anggota (Halaman <?= $currentPage; ?> dari <?= $totalPages; ?>)
             </span>
             <nav class="pagination" aria-label="Navigasi halaman anggota">

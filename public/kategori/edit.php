@@ -40,7 +40,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="card" style="max-width: 600px; margin: 0 auto;">
+<div class="card card--narrow">
     <div class="card-header">
         <h3 class="card-title">Edit Kategori: <?= e($cat['nama_kategori']); ?></h3>
         <a href="<?= APP_URL; ?>/kategori/index.php" class="btn btn-secondary btn-sm">&larr; Kembali</a>
@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card-body">
         <?php if (!empty($errors)): ?>
             <div class="alert alert-error">
-                <ul style="margin-left: 1.25rem;">
+                <ul class="error-list">
                     <?php foreach ($errors as $err): ?>
                         <li><?= e($err); ?></li>
                     <?php endforeach; ?>
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <textarea name="deskripsi" id="deskripsi" rows="3" class="form-control"><?= e($_POST['deskripsi'] ?? ($cat['deskripsi'] ?? '')); ?></textarea>
             </div>
 
-            <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem; justify-content: flex-end;">
+            <div class="form-actions">
                 <a href="<?= APP_URL; ?>/kategori/index.php" class="btn btn-secondary">Batal</a>
                 <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
             </div>

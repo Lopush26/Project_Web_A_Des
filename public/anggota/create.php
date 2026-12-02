@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="card" style="max-width: 700px; margin: 0 auto;">
+<div class="card card--form">
     <div class="card-header">
         <h3 class="card-title">Pendaftaran Anggota Baru</h3>
         <a href="<?= APP_URL; ?>/anggota/index.php" class="btn btn-secondary btn-sm">&larr; Kembali</a>
@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card-body">
         <?php if (!empty($errors)): ?>
             <div class="alert alert-error">
-                <ul style="margin-left: 1.25rem;">
+                <ul class="error-list">
                     <?php foreach ($errors as $err): ?>
                         <li><?= e($err); ?></li>
                     <?php endforeach; ?>
@@ -59,11 +59,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <div class="form-row">
                 <div class="form-group">
                     <label for="nim">NIM Mahasiswa *</label>
-                    <input type="text" name="nim" id="nim" class="form-control" placeholder="Contoh: D121241116" value="<?= e($_POST['nim'] ?? ''); ?>" required autofocus>
+                    <input type="text" name="nim" id="nim" class="form-control" placeholder="Contoh: D121241116" value="<?= e($_POST['nim'] ?? ''); ?>" required autofocus autocomplete="off">
                 </div>
                 <div class="form-group">
                     <label for="nama">Nama Lengkap *</label>
-                    <input type="text" name="nama" id="nama" class="form-control" placeholder="Nama lengkap mahasiswa" value="<?= e($_POST['nama'] ?? ''); ?>" required>
+                    <input type="text" name="nama" id="nama" class="form-control" placeholder="Nama lengkap mahasiswa" value="<?= e($_POST['nama'] ?? ''); ?>" required autocomplete="name">
                 </div>
             </div>
 
@@ -77,19 +77,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="tanggal_lahir">Tanggal Lahir</label>
-                    <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="<?= e($_POST['tanggal_lahir'] ?? ''); ?>">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
                     <label for="email">Alamat Email *</label>
-                    <input type="email" name="email" id="email" class="form-control" placeholder="email@kampus.ac.id" value="<?= e($_POST['email'] ?? ''); ?>" required>
+                    <input type="email" name="email" id="email" class="form-control" placeholder="email@kampus.ac.id" value="<?= e($_POST['email'] ?? ''); ?>" required autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label for="no_telepon">No. Telepon / WhatsApp</label>
-                    <input type="text" name="no_telepon" id="no_telepon" class="form-control" placeholder="08xxxxxxxxxx" value="<?= e($_POST['no_telepon'] ?? ''); ?>">
+                    <input type="text" name="no_telepon" id="no_telepon" class="form-control" placeholder="08xxxxxxxxxx" value="<?= e($_POST['no_telepon'] ?? ''); ?>" autocomplete="tel">
                 </div>
             </div>
 
@@ -107,13 +100,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <div class="form-group" style="background: #f1f5f9; padding: 1rem; border-radius: 6px; margin-top: 0.5rem;">
-                <label for="password">Kata Sandi Awal Akun Login (Default: <code>password123</code>)</label>
-                <input type="text" name="password" id="password" class="form-control" value="<?= e($_POST['password'] ?? 'password123'); ?>">
-                <small style="color: var(--text-muted); display: block; margin-top: 4px;">Akun akan dibuat otomatis dengan username: <code>mhs_[NIM]</code></small>
+            <div class="form-note">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label for="password">Kata Sandi Awal Akun Login (Default: <code>password123</code>)</label>
+                    <input type="text" name="password" id="password" class="form-control" value="<?= e($_POST['password'] ?? 'password123'); ?>">
+                    <small class="help-text">Akun dibuat otomatis dengan username <code>mhs_[NIM]</code>.</small>
+                </div>
             </div>
 
-            <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem; justify-content: flex-end;">
+            <div class="form-actions">
                 <a href="<?= APP_URL; ?>/anggota/index.php" class="btn btn-secondary">Batal</a>
                 <button type="submit" class="btn btn-primary">Daftarkan Anggota</button>
             </div>

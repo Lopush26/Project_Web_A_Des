@@ -13,7 +13,7 @@ $currentScript = $_SERVER['PHP_SELF'] ?? '';
         <small><?= e(APP_NIM); ?></small>
     </div>
 
-    <ul class="sidebar-nav">
+    <ul class="sidebar-nav" id="main-navigation" aria-label="Navigasi utama">
         <li>
             <a href="<?= APP_URL; ?>/dashboard.php" class="<?= str_contains($currentScript, 'dashboard.php') ? 'active' : ''; ?>">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>

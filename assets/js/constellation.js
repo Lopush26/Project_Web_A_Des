@@ -1,51 +1,121 @@
 /**
- * Interactive Constellation Cursor Effect (Modular, Ringan, Non-blocking)
- * - pointer-events: none di belakang konten utama (tidak pernah menghalangi klik/teks)
- * - Responsif terhadap kursor (jaring konstelasi magnetik + halo lembut + ripple klik)
- * - Menyesuaikan kontras otomatis di halaman login (gradasi biru) & halaman aplikasi (putih-biru)
- * - Nonaktif otomatis pada mobile (< 768px), touch device, tab tersembunyi, & prefers-reduced-motion
+ * Constellation Cursor Effect — canvas terintegrasi dengan design system
+ * ---------------------------------------------------------------------
+ * - position: fixed; inset: 0; pointer-events: none; z-index: 0 (di CSS)
+ * - Warna dibaca dari CSS custom properties (--color-primary / --color-accent)
+ * - Nonaktif pada layar kecil, pointer kasar, tab tersembunyi, dan
+ *   prefers-reduced-motion: reduce
+ * - Ringan: jumlah partikel menyesuaikan luas layar, DPR dibatasi 2
  */
 (function () {
     'use strict';
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
-    if (reducedMotion || coarsePointer || window.innerWidth < 768) {
+    if (!document.body) {
         return;
     }
 
-    let canvas = document.getElementById('constellation-canvas');
+    var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var coarseQuery = window.matchMedia('(pointer: coarse)');
+
+    var canvas = document.getElementById('constellation-canvas');
     if (!canvas) {
         canvas = document.createElement('canvas');
         canvas.id = 'constellation-canvas';
         canvas.setAttribute('aria-hidden', 'true');
-        document.body.prepend(canvas);
+        document.body.insertBefore(canvas, document.body.firstChild);
     }
 
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) {
+        canvas.style.display = 'none';
+        return;
+    }
 
-    const isAuthPage = document.body.classList.contains('auth-page');
-    const MAX_PARTICLES = 42;
-    const LINK_DISTANCE = 135;
-    const CURSOR_RADIUS = 185;
+    var isAuthPage = document.body.classList.contains('auth-page');
+    var LINK_DISTANCE = 135;
+    var CURSOR_RADIUS = 185;
+    var MAX_PARTICLES = 60;
 
-    let width = 0;
-    let height = 0;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let particles = [];
-    let rafId = null;
+    var width = 0;
+    var height = 0;
+    var dpr = 1;
+    var particles = [];
+    var rafId = null;
+    var running = false;
+    var resizeTimer = null;
 
-    const mouse = { x: null, y: null, active: false };
-    const smoothMouse = { x: null, y: null };
+    var mouse = { x: null, y: null, active: false };
+    var smoothMouse = { x: null, y: null };
+    var palette = { primary: '2, 142, 197', accent: '214, 54, 148' };
+
+    function clampChannel(value) {
+        return Math.max(0, Math.min(255, value));
+    }
+
+    function hexToRgb(hex) {
+        var value = String(hex || '').trim().replace('#', '');
+        if (value.length === 3) {
+            value = value.charAt(0) + value.charAt(0) +
+                value.charAt(1) + value.charAt(1) +
+                value.charAt(2) + value.charAt(2);
+        }
+        if (!/^[0-9a-fA-F]{6}$/.test(value)) {
+            return null;
+        }
+        var number = parseInt(value, 16);
+        return [
+            clampChannel((number >> 16) & 255),
+            clampChannel((number >> 8) & 255),
+            clampChannel(number & 255)
+        ].join(', ');
+    }
+
+    function readPalette() {
+        var styles = window.getComputedStyle(document.documentElement);
+        var primary = hexToRgb(styles.getPropertyValue('--color-primary')) || '2, 142, 197';
+        var accent = hexToRgb(styles.getPropertyValue('--color-accent')) || '214, 54, 148';
+        palette.primary = primary;
+        palette.accent = accent;
+    }
+
+    function shouldRun() {
+        return !motionQuery.matches &&
+            !coarseQuery.matches &&
+            window.innerWidth >= 768;
+    }
+
+    function particleCount() {
+        var estimated = Math.round((width * height) / 42000);
+        return Math.max(26, Math.min(MAX_PARTICLES, estimated));
+    }
+
+    function createParticle() {
+        var baseVx = (Math.random() - 0.5) * 0.5;
+        var baseVy = (Math.random() - 0.5) * 0.5;
+        return {
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: baseVx,
+            vy: baseVy,
+            baseVx: baseVx,
+            baseVy: baseVy,
+            r: Math.random() * 1.5 + 1.5,
+            isAccent: Math.random() < 0.2
+        };
+    }
+
+    function initParticles() {
+        var count = particleCount();
+        particles = [];
+        for (var i = 0; i < count; i++) {
+            particles.push(createParticle());
+        }
+    }
 
     function resize() {
-        if (window.innerWidth < 768) {
+        if (!shouldRun()) {
+            stop();
             canvas.style.display = 'none';
-            if (rafId) {
-                cancelAnimationFrame(rafId);
-                rafId = null;
-            }
             return;
         }
 
@@ -57,38 +127,22 @@
         canvas.height = Math.floor(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        if (particles.length === 0) {
+        if (particles.length !== particleCount()) {
             initParticles();
         }
     }
 
-    function initParticles() {
-        particles = [];
-        for (let i = 0; i < MAX_PARTICLES; i++) {
-            const baseVx = (Math.random() - 0.5) * 0.55;
-            const baseVy = (Math.random() - 0.5) * 0.55;
-            particles.push({
-                x: Math.random() * width,
-                y: Math.random() * height,
-                vx: baseVx,
-                vy: baseVy,
-                baseVx: baseVx,
-                baseVy: baseVy,
-                r: Math.random() * 1.6 + 1.6,
-                isAccent: i % 5 === 0 // ~20% partikel aksen Hot Pink terukur
-            });
-        }
-    }
-
     function draw() {
-        if (document.hidden || window.innerWidth < 768) {
-            rafId = null;
+        if (!running) {
+            return;
+        }
+        if (document.hidden || !shouldRun()) {
+            stop();
             return;
         }
 
         ctx.clearRect(0, 0, width, height);
 
-        // Interpolasi halus posisi kursor
         if (mouse.active && mouse.x !== null && mouse.y !== null) {
             if (smoothMouse.x === null) {
                 smoothMouse.x = mouse.x;
@@ -99,50 +153,47 @@
             }
         }
 
-        // Halo lembut di sekitar kursor agar terasa hidup dan terhubung
+        // Halo lembut di sekitar kursor.
         if (mouse.active && smoothMouse.x !== null && smoothMouse.y !== null) {
-            const grad = ctx.createRadialGradient(
+            var halo = ctx.createRadialGradient(
                 smoothMouse.x, smoothMouse.y, 0,
                 smoothMouse.x, smoothMouse.y, CURSOR_RADIUS * 0.75
             );
             if (isAuthPage) {
-                grad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
-                grad.addColorStop(0.5, 'rgba(214, 54, 148, 0.08)');
-                grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                halo.addColorStop(0, 'rgba(255, 255, 255, 0.2)');
+                halo.addColorStop(0.5, 'rgba(' + palette.accent + ', 0.08)');
+                halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
             } else {
-                grad.addColorStop(0, 'rgba(2, 142, 197, 0.14)');
-                grad.addColorStop(0.55, 'rgba(214, 54, 148, 0.06)');
-                grad.addColorStop(1, 'rgba(2, 142, 197, 0)');
+                halo.addColorStop(0, 'rgba(' + palette.primary + ', 0.13)');
+                halo.addColorStop(0.55, 'rgba(' + palette.accent + ', 0.055)');
+                halo.addColorStop(1, 'rgba(' + palette.primary + ', 0)');
             }
             ctx.beginPath();
             ctx.arc(smoothMouse.x, smoothMouse.y, CURSOR_RADIUS * 0.75, 0, Math.PI * 2);
-            ctx.fillStyle = grad;
+            ctx.fillStyle = halo;
             ctx.fill();
         }
 
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
+        for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            var nearCursor = false;
+            var cursorDist = Infinity;
 
-            // Tarikan magnetik lembut menuju kursor
-            let nearCursor = false;
-            let cursorDist = Infinity;
             if (mouse.active && smoothMouse.x !== null && smoothMouse.y !== null) {
-                const mdx = smoothMouse.x - p.x;
-                const mdy = smoothMouse.y - p.y;
+                var mdx = smoothMouse.x - p.x;
+                var mdy = smoothMouse.y - p.y;
                 cursorDist = Math.hypot(mdx, mdy);
 
                 if (cursorDist < CURSOR_RADIUS && cursorDist > 18) {
                     nearCursor = true;
-                    const pull = (1 - cursorDist / CURSOR_RADIUS) * 0.035;
+                    var pull = (1 - cursorDist / CURSOR_RADIUS) * 0.035;
                     p.vx += (mdx / cursorDist) * pull;
                     p.vy += (mdy / cursorDist) * pull;
                 }
             }
 
-            // Kembalikan kecepatan secara halus ke aliran dasar
             p.vx += (p.baseVx - p.vx) * 0.02;
             p.vy += (p.baseVy - p.vy) * 0.02;
-
             p.x += p.vx;
             p.y += p.vy;
 
@@ -151,91 +202,123 @@
             if (p.y < 0) { p.y = 0; p.vy *= -1; p.baseVy *= -1; }
             if (p.y > height) { p.y = height; p.vy *= -1; p.baseVy *= -1; }
 
-            // Gambar titik node
-            const radius = nearCursor ? p.r * 1.25 : p.r;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+            ctx.arc(p.x, p.y, nearCursor ? p.r * 1.25 : p.r, 0, Math.PI * 2);
             if (isAuthPage) {
                 ctx.fillStyle = p.isAccent
-                    ? 'rgba(253, 186, 224, 0.85)'
+                    ? 'rgba(' + palette.accent + ', 0.9)'
                     : 'rgba(255, 255, 255, 0.78)';
             } else {
                 ctx.fillStyle = p.isAccent
-                    ? 'rgba(214, 54, 148, 0.58)'
-                    : 'rgba(2, 142, 197, 0.55)';
+                    ? 'rgba(' + palette.accent + ', 0.56)'
+                    : 'rgba(' + palette.primary + ', 0.52)';
             }
             ctx.fill();
 
-            // Garis antar partikel terdekat
-            for (let j = i + 1; j < particles.length; j++) {
-                const q = particles[j];
-                const dx = p.x - q.x;
-                const dy = p.y - q.y;
-                const dist = Math.hypot(dx, dy);
+            for (var j = i + 1; j < particles.length; j++) {
+                var q = particles[j];
+                var dx = p.x - q.x;
+                var dy = p.y - q.y;
+                var dist = Math.hypot(dx, dy);
 
                 if (dist < LINK_DISTANCE) {
-                    const strength = 1 - dist / LINK_DISTANCE;
+                    var strength = 1 - dist / LINK_DISTANCE;
                     ctx.beginPath();
                     ctx.moveTo(p.x, p.y);
                     ctx.lineTo(q.x, q.y);
                     if (isAuthPage) {
-                        ctx.strokeStyle = `rgba(255, 255, 255, ${(strength * 0.34).toFixed(3)})`;
+                        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (strength * 0.32).toFixed(3) + ')';
                     } else {
-                        ctx.strokeStyle = `rgba(2, 142, 197, ${(strength * 0.25).toFixed(3)})`;
+                        ctx.strokeStyle = 'rgba(' + palette.primary + ', ' + (strength * 0.22).toFixed(3) + ')';
                     }
                     ctx.lineWidth = 0.9;
                     ctx.stroke();
                 }
             }
 
-            // Garis interaksi langsung ke kursor
             if (mouse.active && smoothMouse.x !== null && smoothMouse.y !== null && cursorDist < CURSOR_RADIUS) {
-                const strength = 1 - cursorDist / CURSOR_RADIUS;
+                var linkStrength = 1 - cursorDist / CURSOR_RADIUS;
                 ctx.beginPath();
                 ctx.moveTo(p.x, p.y);
                 ctx.lineTo(smoothMouse.x, smoothMouse.y);
                 if (isAuthPage) {
                     ctx.strokeStyle = p.isAccent
-                        ? `rgba(253, 186, 224, ${(strength * 0.65).toFixed(3)})`
-                        : `rgba(255, 255, 255, ${(strength * 0.55).toFixed(3)})`;
+                        ? 'rgba(' + palette.accent + ', ' + (linkStrength * 0.65).toFixed(3) + ')'
+                        : 'rgba(255, 255, 255, ' + (linkStrength * 0.52).toFixed(3) + ')';
                 } else {
                     ctx.strokeStyle = p.isAccent
-                        ? `rgba(214, 54, 148, ${(strength * 0.52).toFixed(3)})`
-                        : `rgba(2, 142, 197, ${(strength * 0.52).toFixed(3)})`;
+                        ? 'rgba(' + palette.accent + ', ' + (linkStrength * 0.5).toFixed(3) + ')'
+                        : 'rgba(' + palette.primary + ', ' + (linkStrength * 0.5).toFixed(3) + ')';
                 }
-                ctx.lineWidth = 1.15;
+                ctx.lineWidth = 1.1;
                 ctx.stroke();
             }
         }
 
-        // Titik pusat kursor halus
         if (mouse.active && smoothMouse.x !== null && smoothMouse.y !== null) {
             ctx.beginPath();
             ctx.arc(smoothMouse.x, smoothMouse.y, 3, 0, Math.PI * 2);
-            ctx.fillStyle = isAuthPage ? 'rgba(255, 255, 255, 0.9)' : 'rgba(214, 54, 148, 0.72)';
+            ctx.fillStyle = isAuthPage
+                ? 'rgba(255, 255, 255, 0.9)'
+                : 'rgba(' + palette.accent + ', 0.75)';
             ctx.fill();
         }
 
-        rafId = requestAnimationFrame(draw);
+        rafId = window.requestAnimationFrame(draw);
     }
 
-    window.addEventListener('mousemove', function (e) {
-        mouse.x = e.clientX;
-        mouse.y = e.clientY;
+    function start() {
+        if (running || !shouldRun()) {
+            return;
+        }
+        readPalette();
+        resize();
+        if (!particles.length) {
+            initParticles();
+        }
+        running = true;
+        rafId = window.requestAnimationFrame(draw);
+    }
+
+    function stop() {
+        running = false;
+        if (rafId) {
+            window.cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    function restartIfNeeded() {
+        if (shouldRun()) {
+            start();
+        } else {
+            stop();
+            canvas.style.display = 'none';
+        }
+    }
+
+    window.addEventListener('mousemove', function (event) {
+        if (!running) {
+            return;
+        }
+        mouse.x = event.clientX;
+        mouse.y = event.clientY;
         mouse.active = true;
     }, { passive: true });
 
-    window.addEventListener('mousedown', function (e) {
-        if (window.innerWidth < 768) return;
-        const cx = e.clientX;
-        const cy = e.clientY;
-        for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            const dx = p.x - cx;
-            const dy = p.y - cy;
-            const dist = Math.hypot(dx, dy);
+    window.addEventListener('mousedown', function (event) {
+        if (!running) {
+            return;
+        }
+        var cx = event.clientX;
+        var cy = event.clientY;
+        for (var i = 0; i < particles.length; i++) {
+            var p = particles[i];
+            var dx = p.x - cx;
+            var dy = p.y - cy;
+            var dist = Math.hypot(dx, dy);
             if (dist < CURSOR_RADIUS && dist > 1) {
-                const impulse = (1 - dist / CURSOR_RADIUS) * 2.2;
+                var impulse = (1 - dist / CURSOR_RADIUS) * 2.2;
                 p.vx += (dx / dist) * impulse;
                 p.vy += (dy / dist) * impulse;
             }
@@ -247,20 +330,25 @@
     }, { passive: true });
 
     window.addEventListener('resize', function () {
-        resize();
-        if (!rafId && !document.hidden && window.innerWidth >= 768) {
-            rafId = requestAnimationFrame(draw);
-        }
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(restartIfNeeded, 150);
     }, { passive: true });
 
     document.addEventListener('visibilitychange', function () {
-        if (!document.hidden && !rafId && window.innerWidth >= 768) {
-            rafId = requestAnimationFrame(draw);
+        if (document.hidden) {
+            stop();
+        } else if (shouldRun()) {
+            start();
         }
     });
 
-    resize();
-    if (window.innerWidth >= 768) {
-        rafId = requestAnimationFrame(draw);
+    if (typeof motionQuery.addEventListener === 'function') {
+        motionQuery.addEventListener('change', restartIfNeeded);
+        coarseQuery.addEventListener('change', restartIfNeeded);
+    } else if (typeof motionQuery.addListener === 'function') {
+        motionQuery.addListener(restartIfNeeded);
+        coarseQuery.addListener(restartIfNeeded);
     }
+
+    restartIfNeeded();
 })();

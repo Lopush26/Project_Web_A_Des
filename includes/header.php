@@ -11,16 +11,19 @@ $currentUser = $auth->user();
 $flash = getFlash();
 
 $pageTitle = $pageTitle ?? 'Dashboard';
+$flashType = $flash && in_array($flash['type'] ?? '', ['success', 'error', 'warning', 'info'], true) ? $flash['type'] : 'info';
 ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#028EC5">
     <title><?= e($pageTitle); ?> - <?= e(APP_NAME); ?></title>
     <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Lewati ke konten utama</a>
 <canvas id="constellation-canvas" aria-hidden="true"></canvas>
 <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 <div class="app-layout">
@@ -29,8 +32,8 @@ $pageTitle = $pageTitle ?? 'Dashboard';
     <div class="app-main">
         <header class="app-header">
             <div class="header-left">
-                <button type="button" id="sidebar-toggle" class="sidebar-toggle-btn" aria-label="Buka menu navigasi" aria-expanded="false">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                <button type="button" id="sidebar-toggle" class="sidebar-toggle-btn" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="main-navigation">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
                 </button>
                 <h2 class="header-title"><?= e($pageTitle); ?></h2>
             </div>
@@ -41,10 +44,10 @@ $pageTitle = $pageTitle ?? 'Dashboard';
             </div>
         </header>
 
-        <main class="app-content">
+        <main class="app-content" id="main-content" tabindex="-1">
             <?php if ($flash): ?>
-                <div class="alert alert-<?= $flash['type'] === 'error' ? 'error' : 'success'; ?>">
+                <div class="alert alert-<?= e($flashType); ?>" role="status">
                     <span><?= e($flash['message']); ?></span>
-                    <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-size:1.1rem; line-height:1;">&times;</button>
+                    <button type="button" class="alert-close" aria-label="Tutup notifikasi">&times;</button>
                 </div>
             <?php endif; ?>

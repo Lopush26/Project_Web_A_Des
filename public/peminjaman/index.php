@@ -40,7 +40,7 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
     </div>
     <div class="card-body">
         <?php if (empty($loans)): ?>
-            <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Tidak ditemukan data transaksi sirkulasi.</p>
+            <p class="empty-state">Tidak ditemukan data transaksi sirkulasi.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table">
@@ -52,7 +52,7 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                             <th>Pinjam &amp; Tempo</th>
                             <th>Status</th>
                             <th>Pengembalian / Denda</th>
-                            <th>Aksi</th>
+                            <th class="col-actions">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -91,7 +91,7 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                                         <?php if ((float)$l['denda'] > 0): ?>
                                             <span class="badge badge-danger">Denda: Rp <?= number_format((float)$l['denda'], 0, ',', '.'); ?></span>
                                         <?php else: ?>
-                                            <div class="td-meta" style="color: var(--success-color);">Tepat waktu</div>
+                                            <div class="td-meta text-success">Tepat waktu</div>
                                         <?php endif; ?>
                                     <?php elseif ($l['status'] === 'disetujui'): ?>
                                         <?php
@@ -104,34 +104,34 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                                         ?>
                                             <span class="badge badge-danger">Telat <?= $lateDays; ?> hr (Rp <?= number_format($estDenda, 0, ',', '.'); ?>)</span>
                                         <?php else: ?>
-                                            <span style="color: var(--text-muted); font-size: 0.85rem;">Sedang Berjalan</span>
+                                            <span class="text-muted text-sm">Sedang Berjalan</span>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <span style="color: var(--text-subtle);">&ndash;</span>
+                                        <span class="text-subtle">&ndash;</span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="td-nowrap">
                                     <div class="table-actions">
                                         <?php if ($l['status'] === 'diajukan'): ?>
-                                            <form action="<?= APP_URL; ?>/peminjaman/setujui.php" method="POST" style="display:inline;">
+                                            <form action="<?= APP_URL; ?>/peminjaman/setujui.php" method="POST">
                                                 <?= Csrf::field(); ?>
                                                 <input type="hidden" name="id" value="<?= e((string)$l['id']); ?>">
                                                 <button type="submit" class="btn btn-success btn-sm" data-confirm="Setujui permohonan pinjaman ini? Stok buku akan langsung dipotong.">Setujui</button>
                                             </form>
-                                            <form action="<?= APP_URL; ?>/peminjaman/tolak.php" method="POST" style="display:inline;">
+                                            <form action="<?= APP_URL; ?>/peminjaman/tolak.php" method="POST">
                                                 <?= Csrf::field(); ?>
                                                 <input type="hidden" name="id" value="<?= e((string)$l['id']); ?>">
                                                 <button type="submit" class="btn btn-danger btn-sm" data-confirm="Tolak permohonan ini?">Tolak</button>
                                             </form>
                                         <?php elseif ($l['status'] === 'disetujui'): ?>
-                                            <form action="<?= APP_URL; ?>/peminjaman/kembalikan.php" method="POST" style="display:inline;">
+                                            <form action="<?= APP_URL; ?>/peminjaman/kembalikan.php" method="POST">
                                                 <?= Csrf::field(); ?>
                                                 <input type="hidden" name="id" value="<?= e((string)$l['id']); ?>">
                                                 <input type="hidden" name="tanggal_kembali" value="<?= date('Y-m-d'); ?>">
                                                 <button type="submit" class="btn btn-primary btn-sm" data-confirm="Konfirmasi pengembalian buku hari ini (<?= date('d-m-Y'); ?>)? Stok akan dikembalikan otomatis.">Kembalikan</button>
                                             </form>
                                         <?php else: ?>
-                                            <span style="color: var(--text-subtle); font-size: 0.8rem;">Selesai</span>
+                                            <span class="text-subtle text-xs">Selesai</span>
                                         <?php endif; ?>
                                     </div>
                                 </td>

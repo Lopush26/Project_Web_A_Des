@@ -40,8 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#028EC5">
     <title>Login - <?= e(APP_NAME); ?></title>
-    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css?v=<?= filemtime(__DIR__ . '/../../assets/css/style.css'); ?>">
+    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body class="auth-page">
     <canvas id="constellation-canvas" aria-hidden="true"></canvas>
@@ -79,14 +80,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <input type="password" name="password" id="password" class="form-control" placeholder="Masukkan kata sandi" required>
             </div>
 
-            <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.75rem; margin-top: 0.5rem; font-weight: 600;">Masuk ke Sistem</button>
+            <button type="submit" class="btn btn-primary auth-submit">Masuk ke Sistem</button>
         </form>
 
-        <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid var(--border-color); font-size: 0.8rem; color: var(--text-muted); line-height: 1.6;">
-            <strong>Akun Demo Cepat:</strong><br>
-            • Admin: <code>admin_<?= e(APP_NIM); ?></code> / <code>password123</code><br>
-            • Petugas: <code>petugas_<?= e(APP_NIM); ?></code> / <code>password123</code><br>
-            • Mahasiswa: <code>mhs_<?= e(APP_NIM); ?></code> / <code>password123</code>
+        <div class="auth-note">
+            <strong>Akun Demo Cepat</strong>
+            <div class="auth-demo">
+                <span>Admin: <code>admin_<?= e(APP_NIM); ?></code> / <code>password123</code></span>
+                <span>Petugas: <code>petugas_<?= e(APP_NIM); ?></code> / <code>password123</code></span>
+                <span>Mahasiswa: <code>mhs_<?= e(APP_NIM); ?></code> / <code>password123</code></span>
+            </div>
         </div>
     </div>
     <script src="<?= ASSETS_URL; ?>/js/constellation.js"></script>

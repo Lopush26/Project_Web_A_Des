@@ -50,7 +50,7 @@ $isAdminOrPetugas = ($role === 'admin' || $role === 'petugas');
     </div>
     <div class="card-body">
         <?php if (empty($books)): ?>
-            <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Tidak ada buku yang sesuai dengan kriteria pencarian.</p>
+            <p class="empty-state">Tidak ada buku yang sesuai dengan kriteria pencarian.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table">
@@ -62,7 +62,7 @@ $isAdminOrPetugas = ($role === 'admin' || $role === 'petugas');
                             <th>Tahun</th>
                             <th>Stok</th>
                             <th>Rak</th>
-                            <th>Aksi</th>
+                            <th class="col-actions">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -91,7 +91,7 @@ $isAdminOrPetugas = ($role === 'admin' || $role === 'petugas');
                                         
                                         <?php if ($isAdminOrPetugas): ?>
                                             <a href="<?= APP_URL; ?>/buku/edit.php?id=<?= e((string)$b['id']); ?>" class="btn btn-warning btn-sm">Edit</a>
-                                            <form action="<?= APP_URL; ?>/buku/delete.php" method="POST" style="display:inline;">
+                                            <form action="<?= APP_URL; ?>/buku/delete.php" method="POST">
                                                 <?= Csrf::field(); ?>
                                                 <input type="hidden" name="id" value="<?= e((string)$b['id']); ?>">
                                                 <button type="submit" class="btn btn-danger btn-sm" data-confirm="Apakah Anda yakin ingin menghapus buku '<?= e($b['judul']); ?>'?">Hapus</button>

@@ -1,47 +1,88 @@
 /**
- * Script Interaktif Utama Sistem E-Library Kampus
+ * Interaksi global Sistem E-Library Kampus
+ * - Konfirmasi aksi destruktif
+ * - Flash message yang dapat ditutup / hilang otomatis
+ * - Drawer navigasi mobile
+ * - Pratinjau tanggal jatuh tempo
  */
 document.addEventListener('DOMContentLoaded', function () {
-    // 1. Konfirmasi Aksi Berbahaya (Hapus / Tolak / Logout)
-    const confirmButtons = document.querySelectorAll('[data-confirm]');
-    confirmButtons.forEach(button => {
-        button.addEventListener('click', function (e) {
-            const message = this.getAttribute('data-confirm') || 'Apakah Anda yakin ingin melanjutkan tindakan ini?';
-            if (!confirm(message)) {
-                e.preventDefault();
+    'use strict';
+
+    var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // 1. Konfirmasi aksi berbahaya (hapus / tolak / logout).
+    var confirmButtons = document.querySelectorAll('[data-confirm]');
+    confirmButtons.forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            var message = this.getAttribute('data-confirm') ||
+                'Apakah Anda yakin ingin melanjutkan tindakan ini?';
+            if (!window.confirm(message)) {
+                event.preventDefault();
             }
         });
     });
 
-    // 2. Auto Dismiss Flash Alerts setelah 5 detik
-    const alerts = document.querySelectorAll('.alert');
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            alert.style.transition = 'opacity 0.45s ease';
-            alert.style.opacity = '0';
-            setTimeout(() => alert.remove(), 450);
-        }, 5000);
+    // 2. Flash alert: tutup manual + auto-dismiss.
+    var alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function (alert) {
+        var closeButton = alert.querySelector('.alert-close');
+        if (closeButton) {
+            closeButton.addEventListener('click', function () {
+                dismissAlert(alert);
+            });
+        }
+
+        var timer = window.setTimeout(function () {
+            dismissAlert(alert);
+        }, 6000);
+
+        alert.addEventListener('mouseenter', function () {
+            window.clearTimeout(timer);
+        });
     });
 
-    // 3. Auto hitung estimasi jatuh tempo peminjaman jika input tanggal pinjam berubah
-    const tglPinjamInput = document.getElementById('tanggal_pinjam');
-    const tglJatuhTempoDisplay = document.getElementById('preview_jatuh_tempo');
-    if (tglPinjamInput && tglJatuhTempoDisplay) {
-        tglPinjamInput.addEventListener('change', function () {
-            if (this.value) {
-                const date = new Date(this.value);
-                date.setDate(date.getDate() + 7);
-                const yyyy = date.getFullYear();
-                const mm = String(date.getMonth() + 1).padStart(2, '0');
-                const dd = String(date.getDate()).padStart(2, '0');
-                tglJatuhTempoDisplay.textContent = `${yyyy}-${mm}-${dd} (7 hari)`;
-            }
-        });
+    function dismissAlert(alert) {
+        if (!alert || !alert.parentElement) {
+            return;
+        }
+        if (reducedMotion) {
+            alert.remove();
+            return;
+        }
+        alert.style.transition = 'opacity 0.35s ease, transform 0.35s ease';
+        alert.style.opacity = '0';
+        alert.style.transform = 'translateY(-4px)';
+        window.setTimeout(function () {
+            alert.remove();
+        }, 380);
     }
 
-    // 4. Toggle Sidebar Drawer pada Tampilan Mobile
-    const sidebarToggle = document.getElementById('sidebar-toggle');
-    const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    // 3. Pratinjau tanggal jatuh tempo peminjaman.
+    var tglPinjamInput = document.getElementById('tanggal_pinjam');
+    var tglJatuhTempoDisplay = document.getElementById('preview_jatuh_tempo');
+    if (tglPinjamInput && tglJatuhTempoDisplay) {
+        var updatePreview = function () {
+            if (!tglPinjamInput.value) {
+                return;
+            }
+            var date = new Date(tglPinjamInput.value + 'T00:00:00');
+            if (Number.isNaN(date.getTime())) {
+                return;
+            }
+            date.setDate(date.getDate() + 7);
+            var yyyy = date.getFullYear();
+            var mm = String(date.getMonth() + 1).padStart(2, '0');
+            var dd = String(date.getDate()).padStart(2, '0');
+            tglJatuhTempoDisplay.textContent = yyyy + '-' + mm + '-' + dd + ' (7 hari)';
+        };
+        tglPinjamInput.addEventListener('change', updatePreview);
+        updatePreview();
+    }
+
+    // 4. Drawer sidebar pada layar kecil.
+    var sidebarToggle = document.getElementById('sidebar-toggle');
+    var sidebarBackdrop = document.getElementById('sidebar-backdrop');
+    var sidebar = document.querySelector('.app-sidebar');
 
     function closeSidebar() {
         document.body.classList.remove('sidebar-open');
@@ -50,10 +91,20 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
+    function openSidebar() {
+        document.body.classList.add('sidebar-open');
+        if (sidebarToggle) {
+            sidebarToggle.setAttribute('aria-expanded', 'true');
+        }
+    }
+
     if (sidebarToggle) {
         sidebarToggle.addEventListener('click', function () {
-            const isOpen = document.body.classList.toggle('sidebar-open');
-            this.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            if (document.body.classList.contains('sidebar-open')) {
+                closeSidebar();
+            } else {
+                openSidebar();
+            }
         });
     }
 
@@ -61,9 +112,23 @@ document.addEventListener('DOMContentLoaded', function () {
         sidebarBackdrop.addEventListener('click', closeSidebar);
     }
 
-    window.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') {
+    if (sidebar) {
+        sidebar.addEventListener('click', function (event) {
+            if (event.target.closest('a')) {
+                closeSidebar();
+            }
+        });
+    }
+
+    window.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') {
             closeSidebar();
         }
     });
+
+    // 5. Tandai item navigasi aktif agar mudah terlihat saat halaman dimuat.
+    var activeNav = document.querySelector('.sidebar-nav a.active');
+    if (activeNav && typeof activeNav.scrollIntoView === 'function') {
+        activeNav.scrollIntoView({ block: 'nearest' });
+    }
 });

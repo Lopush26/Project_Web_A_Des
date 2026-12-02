@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 ?>
 
-<div class="card" style="max-width: 700px; margin: 0 auto;">
+<div class="card card--form">
     <div class="card-header">
         <h3 class="card-title">Edit Anggota: <?= e($member['nama']); ?></h3>
         <a href="<?= APP_URL; ?>/anggota/index.php" class="btn btn-secondary btn-sm">&larr; Kembali</a>
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="card-body">
         <?php if (!empty($errors)): ?>
             <div class="alert alert-error">
-                <ul style="margin-left: 1.25rem;">
+                <ul class="error-list">
                     <?php foreach ($errors as $err): ?>
                         <li><?= e($err); ?></li>
                     <?php endforeach; ?>
@@ -86,19 +86,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="tanggal_lahir">Tanggal Lahir</label>
-                    <input type="date" name="tanggal_lahir" id="tanggal_lahir" class="form-control" value="<?= e($_POST['tanggal_lahir'] ?? ($member['tanggal_lahir'] ?? '')); ?>">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
                     <label for="email">Alamat Email *</label>
-                    <input type="email" name="email" id="email" class="form-control" value="<?= e($_POST['email'] ?? $member['email']); ?>" required>
+                    <input type="email" name="email" id="email" class="form-control" value="<?= e($_POST['email'] ?? $member['email']); ?>" required autocomplete="email">
                 </div>
                 <div class="form-group">
                     <label for="no_telepon">No. Telepon / WhatsApp</label>
-                    <input type="text" name="no_telepon" id="no_telepon" class="form-control" value="<?= e($_POST['no_telepon'] ?? ($member['no_telepon'] ?? '')); ?>">
+                    <input type="text" name="no_telepon" id="no_telepon" class="form-control" value="<?= e($_POST['no_telepon'] ?? ($member['no_telepon'] ?? '')); ?>" autocomplete="tel">
                 </div>
             </div>
 
@@ -117,7 +110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
             </div>
 
-            <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem; justify-content: flex-end;">
+            <div class="form-actions">
                 <a href="<?= APP_URL; ?>/anggota/index.php" class="btn btn-secondary">Batal</a>
                 <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
             </div>

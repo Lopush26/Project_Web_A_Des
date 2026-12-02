@@ -11,12 +11,14 @@ $kategoriModel = new Kategori();
 $categories = $kategoriModel->getAll();
 ?>
 
-<div class="action-bar">
+<div class="page-intro">
     <div>
-        <h3 style="font-size: 1.15rem; font-weight: 600;">Daftar Kategori Pustaka</h3>
-        <p style="font-size: 0.85rem; color: var(--text-muted);">Kelola pengelompokan klasifikasi buku perpustakaan.</p>
+        <h2 class="page-intro__title">Kategori Pustaka</h2>
+        <p class="page-intro__text">Kelola pengelompokan klasifikasi buku perpustakaan secara konsisten.</p>
     </div>
-    <a href="<?= APP_URL; ?>/kategori/create.php" class="btn btn-primary">+ Tambah Kategori Baru</a>
+    <div class="page-intro__actions">
+        <a href="<?= APP_URL; ?>/kategori/create.php" class="btn btn-primary">+ Tambah Kategori Baru</a>
+    </div>
 </div>
 
 <div class="card">
@@ -26,16 +28,16 @@ $categories = $kategoriModel->getAll();
     </div>
     <div class="card-body">
         <?php if (empty($categories)): ?>
-            <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Belum ada kategori buku.</p>
+            <p class="empty-state">Belum ada kategori buku.</p>
         <?php else: ?>
             <div class="table-responsive">
                 <table class="table">
                     <thead>
                         <tr>
-                            <th style="width: 80px;">ID</th>
+                            <th class="col-id">ID</th>
                             <th>Nama Kategori</th>
                             <th>Deskripsi</th>
-                            <th style="width: 180px;">Aksi</th>
+                            <th class="col-actions">Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -45,9 +47,9 @@ $categories = $kategoriModel->getAll();
                                 <td><strong><?= e($cat['nama_kategori']); ?></strong></td>
                                 <td><?= e($cat['deskripsi'] ?? '-'); ?></td>
                                 <td>
-                                    <div style="display: flex; gap: 0.4rem;">
+                                    <div class="table-actions">
                                         <a href="<?= APP_URL; ?>/kategori/edit.php?id=<?= e((string)$cat['id']); ?>" class="btn btn-warning btn-sm">Edit</a>
-                                        <form action="<?= APP_URL; ?>/kategori/delete.php" method="POST" style="display:inline;">
+                                        <form action="<?= APP_URL; ?>/kategori/delete.php" method="POST">
                                             <?= Csrf::field(); ?>
                                             <input type="hidden" name="id" value="<?= e((string)$cat['id']); ?>">
                                             <button type="submit" class="btn btn-danger btn-sm" data-confirm="Hapus kategori '<?= e($cat['nama_kategori']); ?>'?">Hapus</button>
