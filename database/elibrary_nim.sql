@@ -1,6 +1,6 @@
 -- ====================================================================
 -- SISTEM E-LIBRARY KAMPUS
--- Parameter Khusus NIM: D121241059 (KHAIRUL ALAM)
+-- Parameter Khusus NIM: D121241059 (Contoh)
 -- Nama Basis Data: elibrary_D121241059
 -- Prefix Tabel: D121241059_
 -- Standar Skema: Relasional 3NF (Third Normal Form)

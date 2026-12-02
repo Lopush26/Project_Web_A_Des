@@ -41,12 +41,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - <?= e(APP_NAME); ?></title>
-    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css">
+    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css?v=<?= filemtime(__DIR__ . '/../../assets/css/style.css'); ?>">
 </head>
 <body class="auth-page">
+    <canvas id="constellation-canvas" aria-hidden="true"></canvas>
     <div class="auth-card">
         <div class="auth-header">
-            <h1>📚 <?= e(APP_NAME); ?></h1>
+            <div class="auth-logo" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            </div>
+            <h1><?= e(APP_NAME); ?></h1>
             <p>Silakan masuk dengan akun terdaftar (NIM: <?= e(APP_NIM); ?>)</p>
         </div>
 
@@ -85,5 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             • Mahasiswa: <code>mhs_<?= e(APP_NIM); ?></code> / <code>password123</code>
         </div>
     </div>
+    <script src="<?= ASSETS_URL; ?>/js/constellation.js"></script>
+    <script src="<?= ASSETS_URL; ?>/js/reveal.js"></script>
+    <script src="<?= ASSETS_URL; ?>/js/app.js"></script>
 </body>
 </html>

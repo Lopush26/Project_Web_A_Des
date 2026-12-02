@@ -21,10 +21,10 @@ $isAdminOrPetugas = ($role === 'admin' || $role === 'petugas');
 
 <div class="action-bar">
     <form action="<?= APP_URL; ?>/buku/index.php" method="GET" class="search-form">
-        <input type="text" name="search" class="form-control" placeholder="Cari judul, kode, atau penulis..." value="<?= e($search); ?>" style="width: 260px;">
+        <input type="text" name="search" class="form-control search-input" placeholder="Cari judul, kode, atau penulis..." value="<?= e($search); ?>">
         
-        <select name="kategori_id" class="form-control" style="width: 200px;">
-            <option value="">-- Semua Kategori --</option>
+        <select name="kategori_id" class="form-control search-select">
+            <option value="">Semua Kategori</option>
             <?php foreach ($categories as $cat): ?>
                 <option value="<?= e((string)$cat['id']); ?>" <?= $kategoriId === (int)$cat['id'] ? 'selected' : ''; ?>>
                     <?= e($cat['nama_kategori']); ?>
@@ -39,13 +39,14 @@ $isAdminOrPetugas = ($role === 'admin' || $role === 'petugas');
     </form>
 
     <?php if ($isAdminOrPetugas): ?>
-        <a href="<?= APP_URL; ?>/buku/create.php" class="btn btn-success">+ Tambah Buku Baru</a>
+        <a href="<?= APP_URL; ?>/buku/create.php" class="btn btn-primary">+ Tambah Buku Baru</a>
     <?php endif; ?>
 </div>
 
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Daftar Koleksi Buku (Total: <?= count($books); ?> judul)</h3>
+        <h3 class="card-title">Daftar Koleksi Buku</h3>
+        <span class="badge badge-primary"><?= count($books); ?> Judul</span>
     </div>
     <div class="card-body">
         <?php if (empty($books)): ?>
@@ -56,36 +57,36 @@ $isAdminOrPetugas = ($role === 'admin' || $role === 'petugas');
                     <thead>
                         <tr>
                             <th>Kode Buku</th>
-                            <th>Judul & Penulis</th>
+                            <th>Judul &amp; Penulis</th>
                             <th>Kategori</th>
                             <th>Tahun</th>
                             <th>Stok</th>
-                            <th>Lokasi Rak</th>
+                            <th>Rak</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($books as $b): ?>
                             <tr>
-                                <td><code><?= e($b['kode_buku']); ?></code></td>
+                                <td class="td-nowrap"><code><?= e($b['kode_buku']); ?></code></td>
                                 <td>
                                     <strong><?= e($b['judul']); ?></strong>
-                                    <div style="font-size: 0.825rem; color: var(--text-muted);">Penulis: <?= e($b['penulis']); ?> | Penerbit: <?= e($b['penerbit']); ?></div>
+                                    <div class="td-meta"><?= e($b['penulis']); ?> &middot; <?= e($b['penerbit']); ?></div>
                                 </td>
-                                <td>
+                                <td class="td-nowrap">
                                     <span class="badge badge-info"><?= e($b['nama_kategori'] ?? 'Umum'); ?></span>
                                 </td>
-                                <td><?= e((string)$b['tahun_terbit']); ?></td>
-                                <td>
+                                <td class="td-nowrap"><?= e((string)$b['tahun_terbit']); ?></td>
+                                <td class="td-nowrap">
                                     <?php if ((int)$b['stok'] > 0): ?>
                                         <span class="badge badge-success"><?= e((string)$b['stok']); ?> Tersedia</span>
                                     <?php else: ?>
                                         <span class="badge badge-danger">Habis</span>
                                     <?php endif; ?>
                                 </td>
-                                <td><strong><?= e($b['lokasi_rak']); ?></strong></td>
-                                <td>
-                                    <div style="display: flex; gap: 0.35rem;">
+                                <td class="td-nowrap"><strong><?= e($b['lokasi_rak']); ?></strong></td>
+                                <td class="td-nowrap">
+                                    <div class="table-actions">
                                         <a href="<?= APP_URL; ?>/buku/detail.php?id=<?= e((string)$b['id']); ?>" class="btn btn-secondary btn-sm">Detail</a>
                                         
                                         <?php if ($isAdminOrPetugas): ?>

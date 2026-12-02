@@ -18,20 +18,25 @@ $pageTitle = $pageTitle ?? 'Dashboard';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= e($pageTitle); ?> - <?= e(APP_NAME); ?></title>
-    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css">
+    <link rel="stylesheet" href="<?= ASSETS_URL; ?>/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css'); ?>">
 </head>
 <body>
+<canvas id="constellation-canvas" aria-hidden="true"></canvas>
+<div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 <div class="app-layout">
     <?php require_once __DIR__ . '/sidebar.php'; ?>
 
     <div class="app-main">
         <header class="app-header">
-            <div>
-                <h2 style="font-size: 1.25rem; font-weight: 600; color: #1e293b;"><?= e($pageTitle); ?></h2>
+            <div class="header-left">
+                <button type="button" id="sidebar-toggle" class="sidebar-toggle-btn" aria-label="Buka menu navigasi" aria-expanded="false">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                </button>
+                <h2 class="header-title"><?= e($pageTitle); ?></h2>
             </div>
             <div class="header-user">
                 <span class="header-user-badge"><?= e($currentUser['role']); ?></span>
-                <span style="font-weight: 500; font-size: 0.95rem; color: #334155;"><?= e($currentUser['nama_lengkap']); ?></span>
+                <span class="header-user-name"><?= e($currentUser['nama_lengkap']); ?></span>
                 <a href="<?= APP_URL; ?>/logout.php" class="btn btn-secondary btn-sm" data-confirm="Yakin ingin keluar dari akun ini?">Logout</a>
             </div>
         </header>

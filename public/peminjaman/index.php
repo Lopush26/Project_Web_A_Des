@@ -16,10 +16,10 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
 
 <div class="action-bar">
     <form action="<?= APP_URL; ?>/peminjaman/index.php" method="GET" class="search-form">
-        <input type="text" name="search" class="form-control" placeholder="Cari Kode Transaksi, NIM, Mahasiswa, Judul..." value="<?= e($search); ?>" style="width: 300px;">
+        <input type="text" name="search" class="form-control search-input" placeholder="Cari Kode, NIM, Mahasiswa, Judul..." value="<?= e($search); ?>">
         
-        <select name="status" class="form-control" style="width: 180px;">
-            <option value="">-- Semua Status --</option>
+        <select name="status" class="form-control search-select">
+            <option value="">Semua Status</option>
             <option value="diajukan" <?= $status === 'diajukan' ? 'selected' : ''; ?>>Diajukan (Pending)</option>
             <option value="disetujui" <?= $status === 'disetujui' ? 'selected' : ''; ?>>Disetujui (Dipinjam)</option>
             <option value="dikembalikan" <?= $status === 'dikembalikan' ? 'selected' : ''; ?>>Dikembalikan</option>
@@ -35,7 +35,8 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
 
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Daftar Seluruh Transaksi Peminjaman (Total: <?= count($loans); ?>)</h3>
+        <h3 class="card-title">Daftar Seluruh Transaksi Peminjaman</h3>
+        <span class="badge badge-primary"><?= count($loans); ?> Transaksi</span>
     </div>
     <div class="card-body">
         <?php if (empty($loans)): ?>
@@ -48,8 +49,7 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                             <th>Kode Transaksi</th>
                             <th>Peminjam</th>
                             <th>Buku Dipinjam</th>
-                            <th>Tanggal Pinjam</th>
-                            <th>Jatuh Tempo</th>
+                            <th>Pinjam &amp; Tempo</th>
                             <th>Status</th>
                             <th>Pengembalian / Denda</th>
                             <th>Aksi</th>
@@ -58,23 +58,25 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                     <tbody>
                         <?php foreach ($loans as $l): ?>
                             <tr>
-                                <td>
-                                    <strong><?= e($l['kode_transaksi']); ?></strong>
-                                    <div style="font-size: 0.75rem; color: var(--text-muted);"><?= e($l['created_at']); ?></div>
+                                <td class="td-nowrap">
+                                    <code><?= e($l['kode_transaksi']); ?></code>
+                                    <div class="td-meta"><?= e($l['created_at']); ?></div>
                                 </td>
                                 <td>
                                     <strong><?= e($l['nama_anggota']); ?></strong>
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);"><?= e($l['nim']); ?> - <?= e($l['program_studi']); ?></div>
+                                    <div class="td-meta"><?= e($l['nim']); ?> &middot; <?= e($l['program_studi']); ?></div>
                                 </td>
                                 <td>
                                     <strong><?= e($l['judul_buku']); ?></strong>
-                                    <div style="font-size: 0.8rem; color: var(--text-muted);"><?= e($l['kode_buku']); ?></div>
+                                    <div class="td-meta"><?= e($l['kode_buku']); ?></div>
                                 </td>
-                                <td><?= e($l['tanggal_pinjam']); ?></td>
-                                <td><?= e($l['tanggal_jatuh_tempo']); ?></td>
-                                <td>
+                                <td class="td-nowrap">
+                                    <div><?= e($l['tanggal_pinjam']); ?></div>
+                                    <div class="td-meta">Tempo: <?= e($l['tanggal_jatuh_tempo']); ?></div>
+                                </td>
+                                <td class="td-nowrap">
                                     <?php if ($l['status'] === 'diajukan'): ?>
-                                        <span class="badge badge-warning">Diajukan</span>
+                                        <span class="badge badge-accent">Diajukan</span>
                                     <?php elseif ($l['status'] === 'disetujui'): ?>
                                         <span class="badge badge-primary">Dipinjam</span>
                                     <?php elseif ($l['status'] === 'dikembalikan'): ?>
@@ -83,13 +85,13 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                                         <span class="badge badge-danger">Ditolak</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td class="td-nowrap">
                                     <?php if ($l['status'] === 'dikembalikan'): ?>
                                         <div>Tgl: <?= e($l['tanggal_kembali'] ?? '-'); ?></div>
                                         <?php if ((float)$l['denda'] > 0): ?>
                                             <span class="badge badge-danger">Denda: Rp <?= number_format((float)$l['denda'], 0, ',', '.'); ?></span>
                                         <?php else: ?>
-                                            <small style="color: var(--success-color);">Tepat waktu</small>
+                                            <div class="td-meta" style="color: var(--success-color);">Tepat waktu</div>
                                         <?php endif; ?>
                                     <?php elseif ($l['status'] === 'disetujui'): ?>
                                         <?php
@@ -105,11 +107,11 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                                             <span style="color: var(--text-muted); font-size: 0.85rem;">Sedang Berjalan</span>
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        -
+                                        <span style="color: var(--text-subtle);">&ndash;</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
-                                    <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+                                <td class="td-nowrap">
+                                    <div class="table-actions">
                                         <?php if ($l['status'] === 'diajukan'): ?>
                                             <form action="<?= APP_URL; ?>/peminjaman/setujui.php" method="POST" style="display:inline;">
                                                 <?= Csrf::field(); ?>
@@ -129,7 +131,7 @@ $loans = $pinjamModel->getAll($status !== '' ? $status : null, null, $search);
                                                 <button type="submit" class="btn btn-primary btn-sm" data-confirm="Konfirmasi pengembalian buku hari ini (<?= date('d-m-Y'); ?>)? Stok akan dikembalikan otomatis.">Kembalikan</button>
                                             </form>
                                         <?php else: ?>
-                                            <span style="color: var(--text-muted); font-size: 0.8rem;">Selesai</span>
+                                            <span style="color: var(--text-subtle); font-size: 0.8rem;">Selesai</span>
                                         <?php endif; ?>
                                     </div>
                                 </td>

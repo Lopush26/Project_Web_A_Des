@@ -16,10 +16,14 @@ $categories = $kategoriModel->getAll();
         <h3 style="font-size: 1.15rem; font-weight: 600;">Daftar Kategori Pustaka</h3>
         <p style="font-size: 0.85rem; color: var(--text-muted);">Kelola pengelompokan klasifikasi buku perpustakaan.</p>
     </div>
-    <a href="<?= APP_URL; ?>/kategori/create.php" class="btn btn-success">+ Tambah Kategori Baru</a>
+    <a href="<?= APP_URL; ?>/kategori/create.php" class="btn btn-primary">+ Tambah Kategori Baru</a>
 </div>
 
 <div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Daftar Kategori Pustaka</h3>
+        <span class="badge badge-primary"><?= count($categories); ?> Kategori</span>
+    </div>
     <div class="card-body">
         <?php if (empty($categories)): ?>
             <p style="text-align: center; color: var(--text-muted); padding: 2rem 0;">Belum ada kategori buku.</p>

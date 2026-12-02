@@ -11,15 +11,35 @@ $anggotaModel = new Anggota();
 $search = trim((string)($_GET['search'] ?? ''));
 $status = trim((string)($_GET['status'] ?? ''));
 
-$members = $anggotaModel->getAll($search, $status !== '' ? $status : null);
+$allMembers = $anggotaModel->getAll($search, $status !== '' ? $status : null);
+$totalRows = count($allMembers);
+
+// Paginasi ringan agar halaman tetap ringkas dan nyaman dibaca
+$perPage = 15;
+$totalPages = max(1, (int)ceil($totalRows / $perPage));
+$currentPage = max(1, min($totalPages, (int)($_GET['page'] ?? 1)));
+$offset = ($currentPage - 1) * $perPage;
+$members = array_slice($allMembers, $offset, $perPage);
+
+function buildAnggotaPageUrl(int $page, string $search, string $status): string
+{
+    $params = ['page' => $page];
+    if ($search !== '') {
+        $params['search'] = $search;
+    }
+    if ($status !== '') {
+        $params['status'] = $status;
+    }
+    return APP_URL . '/anggota/index.php?' . http_build_query($params);
+}
 ?>
 
 <div class="action-bar">
     <form action="<?= APP_URL; ?>/anggota/index.php" method="GET" class="search-form">
-        <input type="text" name="search" class="form-control" placeholder="Cari NIM, Nama, Email, Prodi..." value="<?= e($search); ?>" style="width: 280px;">
+        <input type="text" name="search" class="form-control search-input" placeholder="Cari NIM, Nama, Email, Prodi..." value="<?= e($search); ?>">
         
-        <select name="status" class="form-control" style="width: 160px;">
-            <option value="">-- Semua Status --</option>
+        <select name="status" class="form-control search-select">
+            <option value="">Semua Status</option>
             <option value="aktif" <?= $status === 'aktif' ? 'selected' : ''; ?>>Aktif</option>
             <option value="nonaktif" <?= $status === 'nonaktif' ? 'selected' : ''; ?>>Nonaktif</option>
         </select>
@@ -30,12 +50,13 @@ $members = $anggotaModel->getAll($search, $status !== '' ? $status : null);
         <?php endif; ?>
     </form>
 
-    <a href="<?= APP_URL; ?>/anggota/create.php" class="btn btn-success">+ Tambah Anggota Baru</a>
+    <a href="<?= APP_URL; ?>/anggota/create.php" class="btn btn-primary">+ Tambah Anggota Baru</a>
 </div>
 
 <div class="card">
     <div class="card-header">
-        <h3 class="card-title">Daftar Anggota / Mahasiswa (Total: <?= count($members); ?> orang)</h3>
+        <h3 class="card-title">Daftar Anggota / Mahasiswa</h3>
+        <span class="badge badge-primary"><?= $totalRows; ?> Orang</span>
     </div>
     <div class="card-body">
         <?php if (empty($members)): ?>
@@ -45,45 +66,52 @@ $members = $anggotaModel->getAll($search, $status !== '' ? $status : null);
                 <table class="table">
                     <thead>
                         <tr>
-                            <th>NIM</th>
-                            <th>Nama Lengkap</th>
+                            <th>NIM &amp; Akun</th>
+                            <th>Nama &amp; Kontak</th>
                             <th>L/P</th>
-                            <th>Tanggal Lahir</th>
+                            <th>Tgl Lahir</th>
                             <th>Program Studi</th>
-                            <th>Kontak</th>
                             <th>Status</th>
-                            <th>Akun Login</th>
                             <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
                         <?php foreach ($members as $m): ?>
                             <tr>
-                                <td><strong><?= e($m['nim']); ?></strong></td>
-                                <td><?= e($m['nama']); ?></td>
-                                <td><?= e($m['jenis_kelamin'] ?? '-'); ?></td>
-                                <td><?= e($m['tanggal_lahir'] ?? 'Belum diinput'); ?></td>
-                                <td><?= e($m['program_studi']); ?></td>
-                                <td>
-                                    <div><?= e($m['email']); ?></div>
-                                    <small style="color: var(--text-muted);"><?= e($m['no_telepon'] ?? '-'); ?></small>
+                                <td class="td-nowrap">
+                                    <strong><?= e($m['nim']); ?></strong>
+                                    <div class="td-meta">
+                                        <?php if (!empty($m['username'])): ?>
+                                            <code><?= e($m['username']); ?></code>
+                                        <?php else: ?>
+                                            <span>Belum tertaut</span>
+                                        <?php endif; ?>
+                                    </div>
                                 </td>
                                 <td>
+                                    <strong><?= e($m['nama']); ?></strong>
+                                    <div class="td-meta">
+                                        <?= e($m['email']); ?><?= !empty($m['no_telepon']) ? ' &middot; ' . e($m['no_telepon']) : ''; ?>
+                                    </div>
+                                </td>
+                                <td class="td-nowrap"><?= e($m['jenis_kelamin'] ?? '-'); ?></td>
+                                <td class="td-nowrap">
+                                    <?php if (!empty($m['tanggal_lahir'])): ?>
+                                        <?= e($m['tanggal_lahir']); ?>
+                                    <?php else: ?>
+                                        <span style="color: var(--text-subtle);">Belum diinput</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="td-nowrap"><?= e($m['program_studi']); ?></td>
+                                <td class="td-nowrap">
                                     <?php if ($m['status_aktif'] === 'aktif'): ?>
                                         <span class="badge badge-success">Aktif</span>
                                     <?php else: ?>
                                         <span class="badge badge-danger">Nonaktif</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
-                                    <?php if (!empty($m['username'])): ?>
-                                        <code><?= e($m['username']); ?></code>
-                                    <?php else: ?>
-                                        <span style="color: var(--text-muted); font-size: 0.8rem;">(Belum tertaut)</span>
-                                    <?php endif; ?>
-                                </td>
-                                <td>
-                                    <div style="display: flex; gap: 0.4rem;">
+                                <td class="td-nowrap">
+                                    <div class="table-actions">
                                         <a href="<?= APP_URL; ?>/anggota/edit.php?id=<?= e((string)$m['id']); ?>" class="btn btn-warning btn-sm">Edit</a>
                                         <form action="<?= APP_URL; ?>/anggota/delete.php" method="POST" style="display:inline;">
                                             <?= Csrf::field(); ?>
@@ -99,6 +127,24 @@ $members = $anggotaModel->getAll($search, $status !== '' ? $status : null);
             </div>
         <?php endif; ?>
     </div>
+    <?php if ($totalPages > 1): ?>
+        <div class="card-footer">
+            <span style="font-size: 0.82rem; color: var(--text-muted);">
+                Menampilkan <?= $offset + 1; ?>&ndash;<?= min($offset + $perPage, $totalRows); ?> dari <?= $totalRows; ?> anggota (Halaman <?= $currentPage; ?> dari <?= $totalPages; ?>)
+            </span>
+            <nav class="pagination" aria-label="Navigasi halaman anggota">
+                <a href="<?= e(buildAnggotaPageUrl(max(1, $currentPage - 1), $search, $status)); ?>" class="page-link <?= $currentPage <= 1 ? 'disabled' : ''; ?>">&laquo; Prev</a>
+                <?php
+                $startPage = max(1, $currentPage - 2);
+                $endPage = min($totalPages, $currentPage + 2);
+                for ($p = $startPage; $p <= $endPage; $p++):
+                ?>
+                    <a href="<?= e(buildAnggotaPageUrl($p, $search, $status)); ?>" class="page-link <?= $p === $currentPage ? 'active' : ''; ?>"><?= $p; ?></a>
+                <?php endfor; ?>
+                <a href="<?= e(buildAnggotaPageUrl(min($totalPages, $currentPage + 1), $search, $status)); ?>" class="page-link <?= $currentPage >= $totalPages ? 'disabled' : ''; ?>">Next &raquo;</a>
+            </nav>
+        </div>
+    <?php endif; ?>
 </div>
 
 <?php require_once __DIR__ . '/../../includes/footer.php'; ?>
